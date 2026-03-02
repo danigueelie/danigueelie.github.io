@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>E Elie Danigue — Portfolio IA</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg: #0a0a0f;
+      --surface: #13131a;
+      --card: #1a1a24;
+      --border: #2a2a3a;
+      --accent1: #6c63ff;
+      --accent2: #ff6b9d;
+      --accent3: #43e8d8;
+      --accent4: #ffd166;
+      --text: #f0f0f8;
+      --muted: #8888aa;
+      --font-head: 'Syne', sans-serif;
+      --font-body: 'DM Sans', sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-body);
+      font-size: 16px;
+      line-height: 1.7;
+      overflow-x: hidden;
+    }
+
+    /* ─── NOISE OVERLAY ─── */
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none; z-index: 9999; opacity: 0.4;
+    }
+
+    /* ─── BLOBS ─── */
+    .blob {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(100px);
+      opacity: 0.15;
+      pointer-events: none;
+      animation: drift 12s ease-in-out infinite alternate;
+    }
+    .blob1 { width: 500px; height: 500px; background: var(--accent1); top: -100px; left: -100px; animation-duration: 14s; }
+    .blob2 { width: 400px; height: 400px; background: var(--accent2); bottom: 10%; right: -80px; animation-duration: 10s; }
+    .blob3 { width: 350px; height: 350px; background: var(--accent3); top: 40%; left: 30%; animation-duration: 16s; }
+    @keyframes drift { from { transform: translate(0,0) scale(1); } to { transform: translate(40px, 30px) scale(1.08); } }
+
+    /* ─── NAV ─── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1.2rem 5%;
+      background: rgba(10,10,15,0.7);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-logo {
+      font-family: var(--font-head);
+      font-weight: 800; font-size: 1.3rem;
+      background: linear-gradient(135deg, var(--accent1), var(--accent2));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .nav-links { display: flex; gap: 2rem; list-style: none; }
+    .nav-links a {
+      color: var(--muted); text-decoration: none;
+      font-size: 0.9rem; font-weight: 500; letter-spacing: 0.04em;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--text); }
+    .lang-toggle {
+      background: var(--card); border: 1px solid var(--border);
+      color: var(--muted); padding: 0.35rem 0.9rem;
+      border-radius: 99px; cursor: pointer;
+      font-family: var(--font-body); font-size: 0.85rem;
+      transition: all 0.2s;
+    }
+    .lang-toggle:hover { border-color: var(--accent1); color: var(--accent1); }
+
+    /* ─── HERO ─── */
+    #hero {
+      min-height: 100vh;
+      display: flex; align-items: center;
+      padding: 8rem 5% 4rem;
+      position: relative;
+    }
+    .hero-inner { max-width: 800px; }
+    .hero-tag {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      background: rgba(108,99,255,0.12); border: 1px solid rgba(108,99,255,0.3);
+      color: var(--accent1); padding: 0.4rem 1rem; border-radius: 99px;
+      font-size: 0.82rem; font-weight: 500; letter-spacing: 0.06em;
+      text-transform: uppercase; margin-bottom: 1.5rem;
+      animation: fadeUp 0.6s ease both;
+    }
+    .hero-tag::before { content: '●'; font-size: 0.5rem; animation: pulse 2s ease infinite; }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+    h1.hero-title {
+      font-family: var(--font-head);
+      font-size: clamp(2.8rem, 6vw, 5rem);
+      font-weight: 800; line-height: 1.05;
+      margin-bottom: 1.5rem;
+      animation: fadeUp 0.6s 0.1s ease both;
+    }
+    .gradient-text {
+      background: linear-gradient(135deg, var(--accent1) 0%, var(--accent2) 50%, var(--accent3) 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .hero-sub {
+      font-size: 1.15rem; color: var(--muted); max-width: 560px;
+      margin-bottom: 2.5rem; font-weight: 300;
+      animation: fadeUp 0.6s 0.2s ease both;
+    }
+    .hero-cta {
+      display: flex; gap: 1rem; flex-wrap: wrap;
+      animation: fadeUp 0.6s 0.3s ease both;
+    }
+    .btn {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      padding: 0.8rem 1.8rem; border-radius: 10px;
+      font-family: var(--font-body); font-size: 0.95rem; font-weight: 500;
+      cursor: pointer; transition: all 0.25s; text-decoration: none;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent1), var(--accent2));
+      color: white; border: none;
+      box-shadow: 0 4px 24px rgba(108,99,255,0.35);
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 32px rgba(108,99,255,0.5); }
+    .btn-outline {
+      background: transparent; color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-outline:hover { border-color: var(--accent1); color: var(--accent1); transform: translateY(-2px); }
+
+    .hero-scroll {
+      position: absolute; bottom: 2rem; left: 50%;
+      transform: translateX(-50%);
+      display: flex; flex-direction: column; align-items: center; gap: 0.4rem;
+      color: var(--muted); font-size: 0.78rem; letter-spacing: 0.1em;
+      text-transform: uppercase; animation: fadeUp 1s 0.8s ease both;
+    }
+    .scroll-line {
+      width: 1px; height: 40px;
+      background: linear-gradient(to bottom, var(--accent1), transparent);
+      animation: scrollDrop 1.5s ease-in-out infinite;
+    }
+    @keyframes scrollDrop { 0%{transform:scaleY(0);transform-origin:top} 50%{transform:scaleY(1);transform-origin:top} 51%{transform-origin:bottom} 100%{transform:scaleY(0);transform-origin:bottom} }
+
+    /* ─── SECTIONS ─── */
+    section { padding: 6rem 5%; }
+    .section-label {
+      font-size: 0.78rem; font-weight: 600; letter-spacing: 0.12em;
+      text-transform: uppercase; color: var(--accent3);
+      margin-bottom: 0.8rem;
+    }
+    .section-title {
+      font-family: var(--font-head);
+      font-size: clamp(1.8rem, 3.5vw, 2.8rem);
+      font-weight: 700; margin-bottom: 1rem;
+    }
+    .section-subtitle { color: var(--muted); max-width: 560px; margin-bottom: 3rem; }
+
+    /* ─── ABOUT ─── */
+    #about { background: var(--surface); }
+    .about-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 4rem;
+      align-items: center; max-width: 1000px;
+    }
+    .about-text p { color: var(--muted); margin-bottom: 1rem; }
+    .about-text p strong { color: var(--text); }
+    .about-pills { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1.5rem; }
+    .pill {
+      padding: 0.35rem 0.9rem; border-radius: 99px;
+      font-size: 0.82rem; font-weight: 500; border: 1px solid;
+    }
+    .pill-purple { border-color: rgba(108,99,255,0.4); color: var(--accent1); background: rgba(108,99,255,0.08); }
+    .pill-pink   { border-color: rgba(255,107,157,0.4); color: var(--accent2); background: rgba(255,107,157,0.08); }
+    .pill-teal   { border-color: rgba(67,232,216,0.4);  color: var(--accent3); background: rgba(67,232,216,0.08); }
+    .pill-yellow { border-color: rgba(255,209,102,0.4); color: var(--accent4); background: rgba(255,209,102,0.08); }
+
+    .timeline { position: relative; padding-left: 1.5rem; }
+    .timeline::before {
+      content: ''; position: absolute; left: 0; top: 0; bottom: 0;
+      width: 2px;
+      background: linear-gradient(to bottom, var(--accent1), var(--accent2), var(--accent3));
+    }
+    .tl-item { position: relative; margin-bottom: 1.8rem; }
+    .tl-item::before {
+      content: ''; position: absolute; left: -1.6rem; top: 0.4rem;
+      width: 10px; height: 10px; border-radius: 50%;
+      background: var(--accent1); border: 2px solid var(--bg);
+      box-shadow: 0 0 8px var(--accent1);
+    }
+    .tl-date { font-size: 0.78rem; color: var(--accent3); font-weight: 600; letter-spacing: 0.06em; }
+    .tl-title { font-family: var(--font-head); font-weight: 700; font-size: 1rem; }
+    .tl-sub { color: var(--muted); font-size: 0.88rem; }
+
+    /* ─── SKILLS ─── */
+    #skills { background: var(--bg); }
+    .skills-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1.5rem; max-width: 1000px;
+    }
+    .skill-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 1.5rem;
+      transition: transform 0.25s, border-color 0.25s;
+    }
+    .skill-card:hover { transform: translateY(-4px); border-color: var(--accent1); }
+    .skill-card-icon { font-size: 1.8rem; margin-bottom: 0.8rem; }
+    .skill-card h4 { font-family: var(--font-head); font-weight: 700; margin-bottom: 0.5rem; }
+    .skill-tags { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.8rem; }
+    .stag {
+      background: rgba(255,255,255,0.05); border: 1px solid var(--border);
+      color: var(--muted); font-size: 0.75rem; padding: 0.2rem 0.6rem;
+      border-radius: 6px;
+    }
+
+    /* ─── PROJECTS ─── */
+    #projects { background: var(--surface); }
+    .projects-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.5rem; max-width: 1100px;
+    }
+    .proj-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 20px; overflow: hidden;
+      transition: transform 0.3s, box-shadow 0.3s;
+      display: flex; flex-direction: column;
+    }
+    .proj-card:hover { transform: translateY(-6px); box-shadow: 0 12px 40px rgba(0,0,0,0.4); }
+    .proj-banner {
+      height: 8px;
+    }
+    .proj-body { padding: 1.5rem; flex: 1; display: flex; flex-direction: column; }
+    .proj-tags { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.8rem; }
+    .proj-tag {
+      font-size: 0.72rem; font-weight: 600; text-transform: uppercase;
+      letter-spacing: 0.06em; padding: 0.2rem 0.6rem; border-radius: 6px;
+    }
+    .proj-card h3 { font-family: var(--font-head); font-size: 1.1rem; font-weight: 700; margin-bottom: 0.5rem; }
+    .proj-card p { color: var(--muted); font-size: 0.88rem; flex: 1; }
+    .proj-footer {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-top: 1.2rem; padding-top: 1rem; border-top: 1px solid var(--border);
+    }
+    .proj-stack { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+    .proj-stack span {
+      background: rgba(255,255,255,0.05); font-size: 0.72rem;
+      color: var(--muted); padding: 0.2rem 0.5rem; border-radius: 5px;
+    }
+    .proj-link {
+      color: var(--accent1); font-size: 0.82rem; font-weight: 600;
+      text-decoration: none; display: flex; align-items: center; gap: 0.3rem;
+      transition: gap 0.2s;
+    }
+    .proj-link:hover { gap: 0.6rem; }
+    /* ─── PROJECT GROUPS ─── */
+    .proj-legend {
+      display: flex; gap: 1.5rem; flex-wrap: wrap;
+      margin-bottom: 2.5rem; max-width: 1100px;
+    }
+    .legend-item {
+      display: flex; align-items: center; gap: 0.5rem;
+      font-size: 0.82rem; color: var(--muted);
+    }
+    .legend-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+
+    .proj-group-label {
+      display: flex; align-items: center; gap: 0.8rem;
+      font-family: var(--font-head); font-size: 1.1rem; font-weight: 700;
+      margin-bottom: 1.5rem; max-width: 1100px;
+    }
+    .pgroupdot { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; }
+
+    .tag-uni  { background: rgba(67,232,216,0.15)  !important; color: #43e8d8 !important; border: 1px solid rgba(67,232,216,0.3); }
+    .tag-perso{ background: rgba(255,209,102,0.15) !important; color: #ffd166 !important; border: 1px solid rgba(255,209,102,0.3); }
+    .tag-hack { background: rgba(255,107,157,0.15) !important; color: #ff6b9d !important; border: 1px solid rgba(255,107,157,0.3); }
+
+    .proj-card.featured { border-color: rgba(255,255,255,0.1); }
+    .proj-card.featured:hover { border-color: var(--accent3); }
+
+    .badge-soon {
+      background: rgba(255,209,102,0.15); border: 1px solid rgba(255,209,102,0.3);
+      color: var(--accent4); font-size: 0.72rem; font-weight: 600;
+      padding: 0.2rem 0.6rem; border-radius: 6px;
+    }
+
+    /* ─── HOBBIES ─── */
+    #hobbies { background: var(--bg); }
+    .hobbies-flex { display: flex; gap: 1.5rem; flex-wrap: wrap; max-width: 700px; }
+    .hobby-card {
+      flex: 1; min-width: 200px;
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 20px; padding: 2rem;
+      text-align: center; transition: transform 0.25s;
+    }
+    .hobby-card:hover { transform: translateY(-4px); }
+    .hobby-icon { font-size: 3rem; margin-bottom: 1rem; }
+    .hobby-card h4 { font-family: var(--font-head); font-weight: 700; margin-bottom: 0.4rem; }
+    .hobby-card p { color: var(--muted); font-size: 0.88rem; }
+
+    /* ─── CONTACT ─── */
+    #contact {
+      background: var(--surface);
+      text-align: center;
+    }
+    .contact-inner { max-width: 600px; margin: 0 auto; }
+    .contact-links { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; margin-top: 2rem; }
+    .contact-link {
+      display: flex; align-items: center; gap: 0.6rem;
+      background: var(--card); border: 1px solid var(--border);
+      color: var(--text); text-decoration: none;
+      padding: 0.8rem 1.6rem; border-radius: 12px;
+      font-weight: 500; font-size: 0.9rem;
+      transition: all 0.25s;
+    }
+    .contact-link:hover { border-color: var(--accent1); color: var(--accent1); transform: translateY(-2px); }
+
+    /* ─── FOOTER ─── */
+    footer {
+      text-align: center; padding: 2rem;
+      color: var(--muted); font-size: 0.82rem;
+      border-top: 1px solid var(--border);
+    }
+
+    /* ─── ANIMATIONS ─── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .reveal {
+      opacity: 1; transform: translateY(0);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    /* ─── RESPONSIVE ─── */
+    @media (max-width: 768px) {
+      .about-grid { grid-template-columns: 1fr; gap: 2rem; }
+      .nav-links { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- BLOBS -->
+<div class="blob blob1"></div>
+<div class="blob blob2"></div>
+<div class="blob blob3"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">EED<span style="color:var(--accent3)">.</span></div>
+  <ul class="nav-links" id="navLinks">
+    <li><a href="#about"   data-fr="À propos"  data-en="About">À propos</a></li>
+    <li><a href="#skills"  data-fr="Compétences" data-en="Skills">Compétences</a></li>
+    <li><a href="#projects" data-fr="Projets"  data-en="Projects">Projets</a></li>
+    <li><a href="#contact" data-fr="Contact"   data-en="Contact">Contact</a></li>
+  </ul>
+  <button class="lang-toggle" id="langBtn" onclick="toggleLang()">EN</button>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-inner">
+    <div class="hero-tag" data-fr="🎓 Master 1 IA — Université de Rennes" data-en="🎓 M1 AI — University of Rennes">
+      🎓 Master 1 IA — Université de Rennes
+    </div>
+    <h1 class="hero-title">
+      E Elie <span class="gradient-text">Danigue</span><br/>
+      <span data-fr="Ingénieur IA" data-en="AI Engineer">Ingénieur IA</span>
+    </h1>
+    <p class="hero-sub" data-fr="Passionné par l'intelligence artificielle, avec un background en systèmes & réseaux. Je construis des solutions qui vont de la donnée brute à la mise en production."
+                        data-en="Passionate about artificial intelligence, with a background in systems & networks. I build solutions from raw data to production deployment.">
+      Passionné par l'intelligence artificielle, avec un background en systèmes & réseaux. Je construis des solutions qui vont de la donnée brute à la mise en production.
+    </p>
+    <div class="hero-cta">
+      <a href="#projects" class="btn btn-primary" data-fr="Voir mes projets →" data-en="See my projects →">Voir mes projets →</a>
+      <a href="#contact" class="btn btn-outline" data-fr="Me contacter" data-en="Get in touch">Me contacter</a>
+    </div>
+  </div>
+  <div class="hero-scroll">
+    <span>Scroll</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="about-grid reveal">
+    <div class="about-text">
+      <div class="section-label" data-fr="À propos" data-en="About">À propos</div>
+      <h2 class="section-title" data-fr="Un parcours atypique,<br/>une vision complète" data-en="An atypical journey,<br/>a complete vision">
+        Un parcours atypique,<br/>une vision complète
+      </h2>
+      <p data-fr="Originaire du Togo, j'ai obtenu ma <strong>Licence en Systèmes & Réseaux Informatiques</strong>, suivie d'un stage prolongé qui m'a donné une expérience terrain." 
+         data-en="Originally from Togo, I obtained my <strong>Bachelor's in Computer Systems & Networks</strong>, followed by an extended internship that gave me hands-on experience.">
+        Originaire du Togo, j'ai obtenu ma <strong>Licence en Systèmes & Réseaux Informatiques</strong>, suivie d'un stage prolongé qui m'a donné une expérience terrain.
+      </p>
+      <p data-fr="Après une L3 en <strong>Informatique Générale</strong> en France, je poursuis aujourd'hui un <strong>Master IA à l'Université de Rennes</strong>. Je cherche un stage pour avril 2025 et une alternance pour septembre 2026."
+         data-en="After a Bachelor's year in <strong>General Computer Science</strong> in France, I am now pursuing a <strong>Master's in AI at the University of Rennes</strong>. I am looking for an apprenticeship for september 2026 and internship for april 2025.">
+        Après une L3 en <strong>Informatique Générale</strong> en France, je poursuis aujourd'hui un <strong>Master IA à l'Université de Rennes</strong>. Je cherche un stage pour avril 2025 et une alternance pour septembre 2026.
+      </p>
+      <div class="about-pills">
+        <span class="pill pill-purple">Machine Learning</span>
+        <span class="pill pill-pink">Deep Learning</span>
+        <span class="pill pill-teal">MLOps</span>
+        <span class="pill pill-yellow">Réseaux & Sécu</span>
+        <span class="pill pill-purple">Python</span>
+        <span class="pill pill-teal">Linux</span>
+      </div>
+    </div>
+    <div class="timeline">
+      <div class="tl-item">
+        <div class="tl-date">2024 – Présent</div>
+        <div class="tl-title" data-fr="Master 1 Intelligence Artificielle" data-en="M1 Artificial Intelligence">Master 1 Intelligence Artificielle</div>
+        <div class="tl-sub">Université de Rennes, France</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-date">2023 – 2024</div>
+        <div class="tl-title" data-fr="L3 Informatique Générale" data-en="Bachelor's — Computer Science">L3 Informatique Générale</div>
+        <div class="tl-sub" data-fr="Université de Rennes, France" data-en="University of Rennes, France">Université de Rennes, France</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-date">2022 – 2023</div>
+        <div class="tl-title" data-fr="Stage Prolongé — Ingénieur Réseau" data-en="Extended Internship — Network Engineer">Stage Prolongé — Ingénieur Réseau</div>
+        <div class="tl-sub" data-fr="Administration système, sécurité réseau" data-en="System administration, network security">Administration système, sécurité réseau</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-date">2018 – 2022</div>
+        <div class="tl-title" data-fr="Licence — Systèmes & Réseaux" data-en="Bachelor's — Systems & Networks">Licence — Systèmes & Réseaux</div>
+        <div class="tl-sub" data-fr="Université de Lomé, Togo" data-en="University of Lomé, Togo">Université de Lomé, Togo</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SKILLS -->
+<section id="skills">
+  <div class="section-label reveal" data-fr="Compétences" data-en="Skills">Compétences</div>
+  <h2 class="section-title reveal" data-fr="Stack technique" data-en="Tech Stack">Stack technique</h2>
+  <div class="skills-grid reveal">
+    <div class="skill-card">
+      <div class="skill-card-icon">🤖</div>
+      <h4 data-fr="Intelligence Artificielle" data-en="Artificial Intelligence">Intelligence Artificielle</h4>
+      <p style="color:var(--muted);font-size:.88rem" data-fr="ML supervisé/non-supervisé, Deep Learning, NLP, Computer Vision" data-en="Supervised/unsupervised ML, Deep Learning, NLP, Computer Vision">ML supervisé/non-supervisé, Deep Learning, NLP, Computer Vision</p>
+      <div class="skill-tags">
+        <span class="stag">Python</span><span class="stag">PyTorch</span><span class="stag">scikit-learn</span><span class="stag">HuggingFace</span>
+      </div>
+    </div>
+    <div class="skill-card">
+      <div class="skill-card-icon">🌐</div>
+      <h4 data-fr="Systèmes & Réseaux" data-en="Systems & Networks">Systèmes & Réseaux</h4>
+      <p style="color:var(--muted);font-size:.88rem" data-fr="Administration Linux, sécurité réseau, monitoring d'infrastructure" data-en="Linux administration, network security, infrastructure monitoring">Administration Linux, sécurité réseau, monitoring d'infrastructure</p>
+      <div class="skill-tags">
+        <span class="stag">Linux</span><span class="stag">TCP/IP</span><span class="stag">Wireshark</span><span class="stag">Bash</span>
+      </div>
+    </div>
+    <div class="skill-card">
+      <div class="skill-card-icon">⚙️</div>
+      <h4>MLOps & DevOps</h4>
+      <p style="color:var(--muted);font-size:.88rem" data-fr="Déploiement de modèles, conteneurisation, pipelines CI/CD" data-en="Model deployment, containerization, CI/CD pipelines">Déploiement de modèles, conteneurisation, pipelines CI/CD</p>
+      <div class="skill-tags">
+        <span class="stag">Docker</span><span class="stag">FastAPI</span><span class="stag">Git</span><span class="stag">Streamlit</span>
+      </div>
+    </div>
+    <div class="skill-card">
+      <div class="skill-card-icon">📊</div>
+      <h4>Data Engineering</h4>
+      <p style="color:var(--muted);font-size:.88rem" data-fr="Manipulation, nettoyage et visualisation de données" data-en="Data manipulation, cleaning and visualization">Manipulation, nettoyage et visualisation de données</p>
+      <div class="skill-tags">
+        <span class="stag">pandas</span><span class="stag">NumPy</span><span class="stag">SQL</span><span class="stag">matplotlib</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROJECTS -->
+<section id="projects">
+  <div class="section-label reveal" data-fr="Projets" data-en="Projects">Projets</div>
+  <h2 class="section-title reveal" data-fr="Ce sur quoi je travaille" data-en="What I'm working on">Ce sur quoi je travaille</h2>
+  <p class="section-subtitle reveal" data-fr="Projets universitaires et personnels — chacun construit avec rigueur et mis en ligne sur GitHub." data-en="Academic and personal projects — each built with rigor and published on GitHub.">Projets universitaires et personnels — chacun construit avec rigueur et mis en ligne sur GitHub.</p>
+
+  <!-- LEGEND -->
+  <div class="proj-legend reveal">
+    <span class="legend-item"><span class="legend-dot" style="background:#43e8d8"></span><span data-fr="Projet universitaire" data-en="Academic project">Projet universitaire</span></span>
+    <span class="legend-item"><span class="legend-dot" style="background:#ffd166"></span><span data-fr="Projet personnel" data-en="Personal project">Projet personnel</span></span>
+    <span class="legend-item"><span class="legend-dot" style="background:#ff6b9d"></span><span data-fr="Hackathon" data-en="Hackathon">Hackathon</span></span>
+  </div>
+
+  <!-- UNIVERSITY PROJECTS -->
+  <div class="proj-group-label reveal">
+    <span class="pgroupdot" style="background:#43e8d8"></span>
+    <span data-fr="🎓 Projets Universitaires" data-en="🎓 Academic Projects">🎓 Projets Universitaires</span>
+  </div>
+  <div class="projects-grid reveal">
+
+    <div class="proj-card featured">
+      <div class="proj-banner" style="background:linear-gradient(90deg,#43e8d8,#6c63ff)"></div>
+      <div class="proj-body">
+        <div class="proj-tags">
+          <span class="proj-tag tag-uni" data-fr="🎓 Universitaire" data-en="🎓 Academic">🎓 Universitaire</span>
+          <span class="proj-tag" style="background:rgba(67,232,216,0.15);color:#43e8d8">Computer Vision</span>
+          <span class="proj-tag" style="background:rgba(108,99,255,0.15);color:#6c63ff">3D</span>
+        </div>
+        <h3 data-fr="🎬 Conversion Vidéo 2D → 3D" data-en="🎬 2D → 3D Video Conversion">🎬 Conversion Vidéo 2D → 3D</h3>
+        <p data-fr="Pipeline complet : extraction de frames, détection de scènes, estimation de profondeur avec DepthAnythingV2, raffinement EMA + médiane, calcul de disparité, inpainting et rendu Side-By-Side (SBS). Projet de groupe (×3)." data-en="Full pipeline: frame extraction, scene detection, depth estimation with DepthAnythingV2, EMA + median refinement, disparity computation, inpainting and Side-By-Side (SBS) rendering. Group project (×3).">Pipeline complet : extraction de frames, détection de scènes, estimation de profondeur avec DepthAnythingV2, raffinement EMA + médiane, calcul de disparité, inpainting et rendu Side-By-Side (SBS). Projet de groupe (×3).</p>
+        <div class="proj-footer">
+          <div class="proj-stack"><span>PyTorch</span><span>DepthAnythingV2</span><span>OpenCV</span><span>NumPy</span></div>
+          <a href="https://github.com/danigueelie/video2d-to-3d" class="proj-link" target="_blank" data-fr="GitHub →" data-en="GitHub →">GitHub →</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="proj-card featured">
+      <div class="proj-banner" style="background:linear-gradient(90deg,#6c63ff,#ff6b9d)"></div>
+      <div class="proj-body">
+        <div class="proj-tags">
+          <span class="proj-tag tag-uni" data-fr="🎓 Universitaire" data-en="🎓 Academic">🎓 Universitaire</span>
+          <span class="proj-tag" style="background:rgba(108,99,255,0.15);color:#6c63ff">Segmentation</span>
+          <span class="proj-tag" style="background:rgba(255,107,157,0.15);color:#ff6b9d">Deep Learning</span>
+        </div>
+        <h3 data-fr="🎭 Segmentation Sémantique — 3 Approches" data-en="🎭 Semantic Segmentation — 3 Approaches">🎭 Segmentation Sémantique — 3 Approches</h3>
+        <p data-fr="Étude comparative : Zero-shot avec CLIPSeg, fine-tuning de DeepLabV2, et U-Net entraîné from scratch. Analyse des tradeoffs performance / coût / données. Projet de groupe (×3)." data-en="Comparative study: Zero-shot with CLIPSeg, DeepLabV2 fine-tuning, and U-Net trained from scratch. Trade-off analysis of performance / cost / data needs. Group project (×3).">Étude comparative : Zero-shot avec CLIPSeg, fine-tuning de DeepLabV2, et U-Net entraîné from scratch. Analyse des tradeoffs performance / coût / données. Projet de groupe (×3).</p>
+        <div class="proj-footer">
+          <div class="proj-stack"><span>CLIPSeg</span><span>DeepLabV2</span><span>U-Net</span><span>PyTorch</span></div>
+          <a href="https://github.com/danigueelie/semantic-segmentation" class="proj-link" target="_blank" data-fr="GitHub →" data-en="GitHub →">GitHub →</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="proj-card featured">
+      <div class="proj-banner" style="background:linear-gradient(90deg,#ff6b9d,#ffd166)"></div>
+      <div class="proj-body">
+        <div class="proj-tags">
+          <span class="proj-tag tag-hack" data-fr="🏆 Hackathon · Finaliste" data-en="🏆 Hackathon · Finalist">🏆 Hackathon · Finaliste</span>
+          <span class="proj-tag" style="background:rgba(255,209,102,0.15);color:#ffd166">Data Science</span>
+          <span class="proj-tag" style="background:rgba(255,107,157,0.15);color:#ff6b9d">Impact</span>
+        </div>
+        <h3 data-fr="🏥 Décarbonation Hospitalière — Hackathon" data-en="🏥 Hospital Decarbonization — Hackathon">🏥 Décarbonation Hospitalière — Hackathon</h3>
+        <p data-fr="Analyse de jeux de données réels d'un hôpital pour identifier et modéliser des alternatives à leur politique de décarbonation. Équipe de 6, sélectionnés en finale." data-en="Analysis of real hospital datasets to identify and model alternatives for their decarbonization policy. Team of 6, selected as finalists.">Analyse de jeux de données réels d'un hôpital pour identifier et modéliser des alternatives à leur politique de décarbonation. Équipe de 6, sélectionnés en finale.</p>
+        <div class="proj-footer">
+          <div class="proj-stack"><span>pandas</span><span>scikit-learn</span><span>matplotlib</span><span>PowerBI</span></div>
+          <!-- <a href="https://github.com/danigueelie/hospital-decarbonization" class="proj-link" target="_blank" data-fr="GitHub →" data-en="GitHub →">GitHub →</a> -->
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- PERSONAL PROJECTS -->
+  <div class="proj-group-label reveal" style="margin-top:3rem">
+    <span class="pgroupdot" style="background:#ffd166"></span>
+    <span data-fr="🔨 Projets Personnels" data-en="🔨 Personal Projects">🔨 Projets Personnels</span>
+  </div>
+  <div class="projects-grid reveal">
+
+    <div class="proj-card">
+      <div class="proj-banner" style="background:linear-gradient(90deg,#6c63ff,#43e8d8)"></div>
+      <div class="proj-body">
+        <div class="proj-tags">
+          <span class="proj-tag tag-perso" data-fr="🔨 Personnel" data-en="🔨 Personal">🔨 Personnel</span>
+          <span class="proj-tag" style="background:rgba(108,99,255,0.15);color:#6c63ff">Cybersécurité</span>
+          <span class="proj-tag" style="background:rgba(67,232,216,0.15);color:#43e8d8">ML</span>
+        </div>
+        <h3 data-fr="🛡️ Détection d'Intrusions Réseau" data-en="🛡️ Network Intrusion Detection">🛡️ Détection d'Intrusions Réseau</h3>
+        <p data-fr="Modèle ML entraîné sur CICIDS pour classifier les attaques réseau en temps réel, déployé via une API FastAPI + Docker." data-en="ML model trained on CICIDS to classify network attacks in real time, deployed via FastAPI + Docker.">Modèle ML entraîné sur CICIDS pour classifier les attaques réseau en temps réel, déployé via une API FastAPI + Docker.</p>
+        <div class="proj-footer">
+          <div class="proj-stack"><span>scikit-learn</span><span>FastAPI</span><span>Docker</span></div>
+          <span class="badge-soon" data-fr="En cours" data-en="In progress">En cours</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="proj-card">
+      <div class="proj-banner" style="background:linear-gradient(90deg,#ff6b9d,#ffd166)"></div>
+      <div class="proj-body">
+        <div class="proj-tags">
+          <span class="proj-tag tag-perso" data-fr="🔨 Personnel" data-en="🔨 Personal">🔨 Personnel</span>
+          <span class="proj-tag" style="background:rgba(255,107,157,0.15);color:#ff6b9d">Audio</span>
+          <span class="proj-tag" style="background:rgba(255,107,157,0.15);color:#ff6b9d">Deep Learning</span>
+        </div>
+        <h3 data-fr="🎵 Classification de Genres Musicaux" data-en="🎵 Music Genre Classification">🎵 Classification de Genres Musicaux</h3>
+        <p data-fr="CNN entraîné sur des features MFCC (dataset GTZAN, 10 genres). Interface Streamlit pour tester un fichier audio." data-en="CNN trained on MFCC features (GTZAN dataset, 10 genres). Streamlit interface to test an audio file.">CNN entraîné sur des features MFCC (dataset GTZAN, 10 genres). Interface Streamlit pour tester un fichier audio.</p>
+        <div class="proj-footer">
+          <div class="proj-stack"><span>librosa</span><span>TensorFlow</span><span>Streamlit</span></div>
+          <span class="badge-soon" data-fr="En cours" data-en="In progress">En cours</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="proj-card">
+      <div class="proj-banner" style="background:linear-gradient(90deg,#43e8d8,#6c63ff)"></div>
+      <div class="proj-body">
+        <div class="proj-tags">
+          <span class="proj-tag tag-perso" data-fr="🔨 Personnel" data-en="🔨 Personal">🔨 Personnel</span>
+          <span class="proj-tag" style="background:rgba(67,232,216,0.15);color:#43e8d8">NLP</span>
+        </div>
+        <h3 data-fr="🤖 Chatbot FAQ Universitaire" data-en="🤖 University FAQ Chatbot">🤖 Chatbot FAQ Universitaire</h3>
+        <p data-fr="Chatbot sémantique (sentence-transformers + FAISS) pour répondre aux questions des étudiants sur la vie universitaire." data-en="Semantic chatbot (sentence-transformers + FAISS) answering students' questions about university life.">Chatbot sémantique (sentence-transformers + FAISS) pour répondre aux questions des étudiants sur la vie universitaire.</p>
+        <div class="proj-footer">
+          <div class="proj-stack"><span>HuggingFace</span><span>FAISS</span><span>Streamlit</span></div>
+          <span class="badge-soon" data-fr="En cours" data-en="In progress">En cours</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="proj-card">
+      <div class="proj-banner" style="background:linear-gradient(90deg,#ffd166,#43e8d8)"></div>
+      <div class="proj-body">
+        <div class="proj-tags">
+          <span class="proj-tag tag-perso" data-fr="🔨 Personnel" data-en="🔨 Personal">🔨 Personnel</span>
+          <span class="proj-tag" style="background:rgba(255,209,102,0.15);color:#ffd166">Monitoring</span>
+          <span class="proj-tag" style="background:rgba(255,209,102,0.15);color:#ffd166">MLOps</span>
+        </div>
+        <h3 data-fr="📊 Dashboard Anomaly Detection" data-en="📊 System Anomaly Dashboard">📊 Dashboard Anomaly Detection</h3>
+        <p data-fr="Métriques système (CPU, RAM, réseau) collectées avec psutil + détection d'anomalies Isolation Forest en temps réel." data-en="System metrics (CPU, RAM, network) collected with psutil + real-time Isolation Forest anomaly detection.">Métriques système (CPU, RAM, réseau) collectées avec psutil + détection d'anomalies Isolation Forest en temps réel.</p>
+        <div class="proj-footer">
+          <div class="proj-stack"><span>psutil</span><span>scikit-learn</span><span>Streamlit</span></div>
+          <span class="badge-soon" data-fr="En cours" data-en="In progress">En cours</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="proj-card">
+      <div class="proj-banner" style="background:linear-gradient(90deg,#ff6b9d,#6c63ff)"></div>
+      <div class="proj-body">
+        <div class="proj-tags">
+          <span class="proj-tag tag-perso" data-fr="🔨 Personnel" data-en="🔨 Personal">🔨 Personnel</span>
+          <span class="proj-tag" style="background:rgba(255,107,157,0.15);color:#ff6b9d">Data Science</span>
+          <span class="proj-tag" style="background:rgba(255,107,157,0.15);color:#ff6b9d">Sport</span>
+        </div>
+        <h3 data-fr="🏀 Prédiction de Performances NBA" data-en="🏀 NBA Performance Prediction">🏀 Prédiction de Performances NBA</h3>
+        <p data-fr="Scraping des stats NBA + régression XGBoost pour prédire les performances de joueurs. Visualisations interactives." data-en="NBA stats scraping + XGBoost regression to predict player performance. Interactive visualizations.">Scraping des stats NBA + régression XGBoost pour prédire les performances de joueurs. Visualisations interactives.</p>
+        <div class="proj-footer">
+          <div class="proj-stack"><span>BeautifulSoup</span><span>pandas</span><span>XGBoost</span><span>seaborn</span></div>
+          <span class="badge-soon" data-fr="En cours" data-en="In progress">En cours</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- HOBBIES -->
+<section id="hobbies">
+  <div class="section-label reveal" data-fr="Passe-temps" data-en="Hobbies">Passe-temps</div>
+  <h2 class="section-title reveal" data-fr="Au-delà du code" data-en="Beyond the code">Au-delà du code</h2>
+  <div class="hobbies-flex reveal">
+    <div class="hobby-card">
+      <div class="hobby-icon">🏀</div>
+      <h4 data-fr="Basketball" data-en="Basketball">Basketball</h4>
+      <p data-fr="Esprit d'équipe, stratégie, persévérance — des valeurs qui se retrouvent dans chaque projet." data-en="Teamwork, strategy, perseverance — values that carry into every project.">Esprit d'équipe, stratégie, persévérance — des valeurs qui se retrouvent dans chaque projet.</p>
+    </div>
+    <div class="hobby-card">
+      <div class="hobby-icon">🎹</div>
+      <h4 data-fr="Piano" data-en="Piano">Piano</h4>
+      <p data-fr="La musique m'apprend la patience et la rigueur. Un lien direct avec mon projet de classification audio." data-en="Music teaches me patience and rigor. A direct link to my audio classification project.">La musique m'apprend la patience et la rigueur. Un lien direct avec mon projet de classification audio.</p>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="contact-inner">
+    <div class="section-label reveal" data-fr="Contact" data-en="Contact">Contact</div>
+    <h2 class="section-title reveal" data-fr="Travaillons ensemble" data-en="Let's work together">Travaillons ensemble</h2>
+    <p class="section-subtitle reveal" style="margin:0 auto 0" data-fr="Je suis à la recherche d'une alternance ou d'un stage en IA / MLOps pour 2025. N'hésitez pas à me contacter !" data-en="I am looking for an apprenticeship or internship in AI / MLOps for 2025. Feel free to reach out!">Je suis à la recherche d'une alternance ou d'un stage en IA / MLOps pour 2025. N'hésitez pas à me contacter !</p>
+    <div class="contact-links reveal">
+      <a href="mailto:essowedewelie@gmail.com" class="contact-link">✉️ Email</a>
+      <a href="https://linkedin.com/in/danigueelie" class="contact-link" target="_blank">💼 LinkedIn</a>
+      <a href="https://github.com/danigueelie" class="contact-link" target="_blank">🐙 GitHub</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p data-fr="© 2026 Elie E DANIGUE" data-en="© 2025 Elie E DANIGUE">
+    © 2025 Elie E DANIGUE
+  </p>
+</footer>
+
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+  // ─── LANG TOGGLE ───
+  let lang = 'fr';
+  function toggleLang() {
+    lang = lang === 'fr' ? 'en' : 'fr';
+    document.getElementById('langBtn').textContent = lang === 'fr' ? 'EN' : 'FR';
+    document.querySelectorAll('[data-fr]').forEach(el => {
+      const txt = el.getAttribute('data-' + lang);
+      if (txt) el.innerHTML = txt;
+    });
+    document.documentElement.lang = lang;
+  }
+
+  // ─── SCROLL REVEAL ───
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('revealed'); } else { e.target.classList.remove('revealed'); } });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
